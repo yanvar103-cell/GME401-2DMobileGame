@@ -1,11 +1,15 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class Player : MonoBehaviour
 {
     private Rigidbody2D _rb; //reference to the rigidbody
-    [SerializeField] private float _speed = 3f;
+    [SerializeField] private float _walkSpeed = 1.5f;
+    [SerializeField] private float _runSpeed = 3.5f;
+    [SerializeField] private float _speed;
+
     [SerializeField] private float _jumpForce = 5f;
     [SerializeField] LayerMask _groundlayer;
     private bool _canDetect = true;
@@ -27,7 +31,7 @@ public class Player : MonoBehaviour
     {
         Movement();
         
-        if(Input.GetMouseButtonDown(0) && IsGrounded())
+        if(Input.GetMouseButtonDown(0)) //&& IsGrounded() not needed now
         {
             _playerAnim.SetTrigger("AttackRegular");
             _swordAnim.SetTrigger("SwordAnim");
@@ -38,14 +42,27 @@ public class Player : MonoBehaviour
     {
         //horizontal inputs for left/right
         float horizontalInput = Input.GetAxisRaw("Horizontal"); //without Raw movement is smooth, input takes all values from 0 to 1 and from 0 to -1
-        _rb.velocity = new Vector2(horizontalInput * _speed, _rb.velocity.y); //leave y as it is, so it is physical based instead of transform.position.y
+
+        if (Input.GetKey(KeyCode.LeftShift))
+        {
+            _speed = _runSpeed;
+            _playerAnim.SetFloat("Speed", _speed);
+            _rb.velocity = new Vector2(horizontalInput * _speed, _rb.velocity.y); //leave y as it is, so it is physical based instead of transform.position.y
+        }
+        else
+        {
+            _speed = _walkSpeed;
+            _playerAnim.SetFloat("Speed", _speed);
+            _rb.velocity = new Vector2(horizontalInput * _speed, _rb.velocity.y); //leave y as it is, so it is physical based instead of transform.position.y
+        }
+
         IsGrounded();//call it to set Jump anim bool to false
         
         if (horizontalInput == 0)
-            _playerAnim.SetBool("Run", false);//idle transition
+            _playerAnim.SetFloat("Speed", 0);//idle transition
         else
         {
-            _playerAnim.SetBool("Run", true);//run transition
+            //_playerAnim.SetBool("Run", true);//run transition
             if (horizontalInput < 0)//turn left
             {
                 _playerSprite.flipX = true;
@@ -67,7 +84,7 @@ public class Player : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Space) && IsGrounded())
         {
-            _rb.velocity = new Vector2(horizontalInput * _speed, _jumpForce); //Jump
+            _rb.velocity = new Vector2(horizontalInput * _walkSpeed, _jumpForce); //Jump
             _playerAnim.SetBool("Jump", true);
             
             StartCoroutine(WaitBeforeDetect(0.5f)); // wait 0.5sec then start detecting
