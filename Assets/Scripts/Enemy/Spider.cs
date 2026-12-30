@@ -2,16 +2,11 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class Spider : Enemy
+public class Spider : Enemy //child of Enemy class
 {
-    public override void Update()
+    public override void Init()
     {
-        Debug.Log("Spider updating...");
-    }
-
-    public override void Attack()
-    {
-        base.Attack();
-        Debug.Log("Spider attack!");
+        base.Init();
+        //add some spesific functions here after base.Init()
     }
 }

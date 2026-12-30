@@ -8,11 +8,52 @@ public abstract class Enemy : MonoBehaviour
     [SerializeField] protected float speed;
     [SerializeField] protected int gems;
     [SerializeField] protected Transform pointA, pointB;
+    
+    private Vector3 currentTarget;
+    protected Animator anim;
+    protected SpriteRenderer sprite;
 
-    public virtual void Attack()
+    public virtual void Init()
     {
-        Debug.Log("Base attack!");
+        transform.position = pointA.position;
+        anim = transform.GetChild(0).GetComponent<Animator>();
+        sprite = transform.GetChild(0).GetComponent<SpriteRenderer>();
     }
 
-    public abstract void Update();
+    private void Start()
+    {
+        Init();
+    }
+
+    public virtual void Update()
+    {
+        Movement();
+    }
+
+    public virtual void Movement()
+    {
+        if (anim.GetCurrentAnimatorStateInfo(0).IsName("Idle"))
+        {
+            Debug.Log("Wait, Idle is playing...");
+            return;
+        }
+
+        if (currentTarget == pointA.position)
+            sprite.flipX = true;
+        else
+            sprite.flipX = false;
+
+        if (transform.position == pointA.position)
+        {
+            currentTarget = pointB.position;
+            anim.SetTrigger("Idle");
+        }
+        else if (transform.position == pointB.position)
+        {
+            currentTarget = pointA.position;
+            anim.SetTrigger("Idle");
+        }
+
+        transform.position = Vector3.MoveTowards(transform.position, currentTarget, speed * Time.deltaTime);
+    }
 }
